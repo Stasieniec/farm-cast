@@ -186,7 +186,10 @@ S.render.resolution_x=W;S.render.resolution_y=int(W*.8);S.render.image_settings.
 S.render.filepath=OUT
 from bpy_extras.object_utils import world_to_camera_view as wc
 bpy.context.view_layer.update();J=[]
+# per cap: centre x, y, half width, half height (fractions of the image, y ones of its height), diameter in cm
 for o,r in caps:
-    c=o.matrix_world@Vector((0,0,r*.1));p=wc(S,cam,c);q=wc(S,cam,c+cam.matrix_world.to_3x3()@Vector((r,0,0)));J.append([round(p.x,4),round(1-p.y,4),round(q.x-p.x,4),round(r/2.4*48*2,1)])
+    q=[wc(S,cam,o.matrix_world@v.co) for v in o.data.vertices[:680]] # the cap comes first in the mesh, the stem after
+    x0,x1=min(p.x for p in q),max(p.x for p in q);y0,y1=1-max(p.y for p in q),1-min(p.y for p in q)
+    J.append([round(v,4) for v in((x0+x1)/2,(y0+y1)/2,(x1-x0)/2,(y1-y0)/2)]+[round(r/2.4*48*2,1)])
 json.dump(J,open(OUT+'.json','w'))
 bpy.ops.render.render(write_still=True);print('done',round(time.time()-T0,1))

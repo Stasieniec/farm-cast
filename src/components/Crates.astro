@@ -10,7 +10,7 @@ import { crates } from '../content';
 </section>
 
 <style>
-  .stage :global(.film) { position: absolute; left: 50%; top: 50%; width: max(100vw, 150svh); aspect-ratio: 1 / .56; transform: translate(-50%, -50%); }
+  .stage :global(.film) { position: absolute; left: 50%; top: 50%; width: max(100vw, 180svh); aspect-ratio: 1 / .56; transform: translate(-50%, -50%); mask-image: linear-gradient(transparent, #000 14%, #000 88%, transparent); }
   .text { position: absolute; left: var(--pad); bottom: clamp(28px, 7svh, 72px); width: min(40vw, 620px); display: grid; gap: 16px; }
   .text p { max-width: 24em; }
   @media (max-width: 760px), (max-aspect-ratio: 1/1) {

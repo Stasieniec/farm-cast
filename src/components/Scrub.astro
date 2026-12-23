@@ -14,4 +14,5 @@ const urls = Object.keys(all).filter((k) => k.includes(`/frames/${set}/`)).sort(
 
 <style>
   .scrub.live .poster { opacity: 0; }
+  :global(html:not(.js)) .poster { display: none; }
 </style>
