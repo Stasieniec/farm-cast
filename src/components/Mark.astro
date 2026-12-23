@@ -1,16 +1,15 @@
 ---
-// The farm-cast mark: nine field plots coloured by yield, the last one is the forecast.
-interface Props { size?: number; gap?: number; onDark?: boolean }
-const { size = 8, gap = 2, onDark = false } = Astro.props;
-const light = ['#C6D4A8', '#6C9A45', '#3F6E2A', '#9DBB72', '#3F6E2A', '#22451A', '#6C9A45', '#22451A', '#B87A0D'];
-const dark = ['#C6D4A8', '#6C9A45', '#3F6E2A', '#9DBB72', '#3F6E2A', '#6C9A45', '#6C9A45', '#9DBB72', '#D99A1E'];
-const colors = onDark ? dark : light;
+// The farm-cast mark: nine plots, the last one is the forecast.
+interface Props { size?: number; gap?: number }
+const { size = 7, gap = 2 } = Astro.props;
+const o = [0.35, 0.6, 0.85, 0.5, 0.85, 1, 0.7, 1];
 ---
 <span class="mark" aria-hidden="true" style={`--s:${size}px;--g:${gap}px`}>
-  {colors.map((c) => <span style={`background:${c}`}></span>)}
+  {o.map((v) => <span style={`opacity:${v}`}></span>)}<span class="next"></span>
 </span>
 
 <style>
   .mark { display: inline-grid; grid-template-columns: repeat(3, var(--s)); gap: var(--g); flex: none; }
-  .mark span { width: var(--s); height: var(--s); }
+  .mark span { width: var(--s); height: var(--s); background: currentColor; }
+  .mark .next { background: var(--next, var(--gill)); }
 </style>

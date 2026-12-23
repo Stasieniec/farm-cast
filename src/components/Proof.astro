@@ -1,0 +1,23 @@
+---
+import { Image } from 'astro:assets';
+import { proof } from '../content';
+import photo from '../assets/work/mushroom-detector.jpg';
+---
+<section class="proof on-blue" data-tone="none">
+  <Image src={photo} alt={proof.alt} widths={[800, 1400, 2000, 2560]} sizes="100vw" quality={72} />
+  <div class="note on-blue">
+    <h2>{proof.title}</h2>
+    <p>{proof.body}</p>
+  </div>
+</section>
+
+<style>
+  .proof { position: relative; }
+  .proof > img { width: 100%; height: min(100svh, 62vw); object-fit: cover; }
+  .note { position: absolute; left: 0; bottom: 0; width: min(46vw, 760px); padding: 40px 48px 28px var(--pad); display: grid; gap: 16px; }
+  .note p { max-width: 28em; }
+  @media (max-width: 760px) {
+    .proof > img { height: 74svh; }
+    .note { position: static; width: auto; padding: 32px var(--pad) 24px; }
+  }
+</style>

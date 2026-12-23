@@ -1,0 +1,37 @@
+---
+import Mark from './Mark.astro';
+import { nav, site } from '../content';
+---
+<header class="nav">
+  <a class="home" href="#top" aria-label="farm-cast, back to top"><Mark /><span>farm-cast</span></a>
+  <nav aria-label="Main">
+    {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+    <a class="mail" href={`mailto:${site.email}`}>Email us</a>
+  </nav>
+</header>
+
+<style>
+  .nav { position: fixed; z-index: 20; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 14px var(--pad); color: #fff; font-size: 17px; font-weight: 500; pointer-events: none; transition: color .25s, background-color .25s; }
+  .nav a { pointer-events: auto; text-decoration: none; padding-block: 8px; }
+  .nav a:hover { text-decoration: underline; }
+  .nav[data-tone='dark'] { color: var(--casing); --next: var(--blue); }
+  .nav[data-tone='none'] { visibility: hidden; }
+  .home { display: inline-flex; align-items: center; gap: 11px; font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
+  .home:hover { text-decoration: none !important; }
+  nav { display: flex; gap: clamp(18px, 2.2vw, 36px); }
+  @media (max-width: 760px) { .nav { padding-block: 8px; } nav a:not(.mail) { display: none; } }
+</style>
+
+<script>
+  // The bar takes its colour from the section under it.
+  const bar = document.querySelector<HTMLElement>('.nav')!;
+  const parts = [...document.querySelectorAll<HTMLElement>('[data-tone]')].filter((e) => e !== bar);
+  const set = () => {
+    const s = parts.find((e) => { const r = e.getBoundingClientRect(); return r.top <= 40 && r.bottom > 40; });
+    if (!s) return;
+    bar.dataset.tone = s.dataset.tone;
+    bar.style.backgroundColor = s.dataset.bar ?? 'transparent';
+  };
+  addEventListener('scroll', set, { passive: true });
+  set();
+</script>

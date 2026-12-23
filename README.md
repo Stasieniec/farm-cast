@@ -1,6 +1,7 @@
 # farm-cast.com
 
-Landing page for farm-cast. Astro, static output, no client-side JavaScript.
+Landing page for farm-cast. Astro, static output, plus a small script that plays rendered
+frames on a canvas as the page scrolls (`src/scripts/scrub.ts`).
 
 ## Work on it
 
@@ -13,6 +14,13 @@ npm run build      # writes dist/
 All copy, contact details and image credits are in `src/content.ts`.
 Sections are in `src/components/`, colours and type in `src/styles/global.css`.
 Images go through `astro:assets` and are converted to WebP at build time.
+
+## 3D frames
+
+The growing bed, crates, potato field and close-up are rendered in Blender (Cycles, CPU is enough)
+by the scripts in `render/`, then saved as WebP in `src/assets/frames/<bed|crates|potato>/`.
+`render/seq.sh` has the commands. `src/data/caps.json` holds the position and size of every cap in
+the last bed frame, so re-rendering that frame means copying its `.json` there too.
 
 ## Deploy
 

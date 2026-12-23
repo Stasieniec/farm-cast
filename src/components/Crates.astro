@@ -1,0 +1,31 @@
+---
+import Scrub from './Scrub.astro';
+import { crates } from '../content';
+---
+<section id="sizes" class="track on-blue" style="--len:3" data-tone="light">
+  <div class="stage">
+    <Scrub set="crates" class="film" alt={crates.alt} />
+    <div class="text"><h2>{crates.title}</h2><p>{crates.body}</p></div>
+  </div>
+</section>
+
+<style>
+  .stage :global(.film) { position: absolute; left: 50%; top: 50%; width: max(100vw, 150svh); aspect-ratio: 1 / .56; transform: translate(-50%, -50%); }
+  .text { position: absolute; left: var(--pad); bottom: clamp(28px, 7svh, 72px); width: min(40vw, 620px); display: grid; gap: 16px; }
+  .text p { max-width: 24em; }
+  @media (max-width: 760px), (max-aspect-ratio: 1/1) {
+    .stage :global(.film) { width: 230vw; left: 0; top: 60%; transform: translate(calc(-8vw - var(--pan, 0) * 118vw), -50%); }
+    .text { bottom: auto; top: 84px; width: calc(100vw - 2 * var(--pad)); }
+  }
+</style>
+
+<script>
+  import { Scrub, along, pin } from '../scripts/scrub';
+  const track = document.querySelector<HTMLElement>('#sizes')!;
+  const box = track.querySelector<HTMLElement>('.scrub')!;
+  const film = new Scrub(box);
+  pin(track, (p) => {
+    film.seek(along(p, [[0, 0], [0.88, 1]]));
+    box.style.setProperty('--pan', String(along(p, [[0.1, 0], [0.9, 1]])));
+  }, () => film.load());
+</script>

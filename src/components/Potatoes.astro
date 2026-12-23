@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import Scrub from './Scrub.astro';
+import { potatoes, site } from '../content';
+import aerial from '../assets/work/aerial-fields.jpg';
+import region from '../assets/work/region-fields.jpg';
+---
+<div class="potatoes light">
+  <section id="potatoes" class="track" style="--len:3.2" data-tone="dark">
+    <div class="stage">
+      <Scrub set="potato" class="block" alt={potatoes.alt} />
+      <div class="text"><h2>{potatoes.title}</h2><p>{potatoes.body}</p></div>
+    </div>
+  </section>
+  <section class="fields" data-tone="dark" data-bar="var(--potato)">
+    <figure>
+      <Image src={aerial} alt={potatoes.aerial.alt} widths={[700, 1200, 1800]} sizes="(max-width: 760px) 100vw, 62vw" />
+      <figcaption>{potatoes.aerial.caption}</figcaption>
+    </figure>
+    <figure>
+      <Image src={region} alt={potatoes.region.alt} widths={[500, 900, 1300]} sizes="(max-width: 760px) 100vw, 34vw" />
+      <figcaption>{potatoes.region.caption}</figcaption>
+    </figure>
+    <p class="other">{potatoes.other} <a href={`mailto:${site.email}`}>{potatoes.otherLink}</a>.</p>
+  </section>
+</div>
+
+<style>
+  .potatoes { background: var(--potato); }
+  .stage :global(.block) { position: absolute; right: -2vw; bottom: 0; width: min(72vw, 112svh); aspect-ratio: 5 / 4; }
+  .text { position: absolute; left: var(--pad); top: clamp(92px, 13svh, 150px); width: min(34vw, 560px); display: grid; gap: 20px; }
+  .fields { display: grid; grid-template-columns: 1.8fr 1fr; gap: clamp(14px, 1.6vw, 28px); padding: 4svh var(--pad) clamp(72px, 11svh, 130px); }
+  .fields img { width: 100%; height: min(64svh, 44vw); object-fit: cover; }
+  figcaption { font-size: 17px; padding-top: 10px; }
+  .other { grid-column: 1 / -1; font-size: var(--h3); line-height: 1.25; font-weight: 500; letter-spacing: -.01em; padding-top: clamp(28px, 5svh, 60px); max-width: 30em; }
+  @media (max-width: 760px), (max-aspect-ratio: 1/1) {
+    .stage :global(.block) { right: auto; left: 50%; bottom: 3svh; width: min(116vw, 74svh); transform: translateX(-50%); }
+    .text { top: 84px; width: calc(100vw - 2 * var(--pad)); gap: 12px; }
+    .fields { grid-template-columns: 1fr; }
+    .fields img { height: 60vw; }
+  }
+</style>
+
+<script>
+  import { Scrub, along, pin } from '../scripts/scrub';
+  const track = document.querySelector<HTMLElement>('#potatoes')!;
+  const film = new Scrub(track.querySelector<HTMLElement>('.scrub')!);
+  pin(track, (p) => film.seek(along(p, [[0, 0.08], [0.85, 1]])), () => film.load());
+</script>

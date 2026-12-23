@@ -1,47 +1,30 @@
 ---
-import Wordmark from './Wordmark.astro';
+import { Image } from 'astro:assets';
+import Mark from './Mark.astro';
 import { contact, site } from '../content';
+import macro from '../assets/macro.webp';
 ---
-<section id="contact" class="contact">
-  <div class="wrap grid">
-    <div class="left">
-      <h2>{contact.heading}</h2>
-      <p>{contact.body}</p>
-    </div>
-    <div class="right">
-      <a class="btn btn--light big-btn" href={`mailto:${site.email}`}>{contact.cta}</a>
-      <div class="mono details">
-        <a href={`mailto:${site.email}`}>{site.email}</a>
-        <span>{site.locations}</span>
-      </div>
-    </div>
+<section id="contact" class="contact on-blue" data-tone="light" data-bar="var(--blue)">
+  <div class="text">
+    <h2>{contact.heading}</h2>
+    <p>{contact.body}</p>
+    <a class="btn" href={`mailto:${site.email}`}>{site.email}</a>
   </div>
+  <Image src={macro} alt="Close-up of a champignon in the bed" widths={[800, 1300, 1800]} sizes="100vw" quality={80} />
 </section>
-<footer>
-  <div class="wrap foot">
-    <div class="row">
-      <Wordmark onDark withMark={false} size={17} />
-      <span class="mono">© {new Date().getFullYear()} farm-cast</span>
-    </div>
-    <p class="mono credits">{site.credits}</p>
-  </div>
+<footer class="on-blue" data-tone="none">
+  <div class="row"><span class="home"><Mark /> farm-cast</span><span>{site.locations}</span><span>© {new Date().getFullYear()} farm-cast</span></div>
+  <p>{site.credits.join(' ')}</p>
 </footer>
 
 <style>
-  .contact { background: var(--ink); color: var(--ground); padding-block: 120px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 40px 64px; align-items: end; }
-  .left { display: flex; flex-direction: column; gap: 24px; }
-  h2 { font-weight: 800; font-size: clamp(44px, 6vw, 84px); line-height: 0.98; letter-spacing: -0.035em; }
-  .left p { font-size: 20px; color: var(--soft-on-ink); }
-  .right { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
-  .big-btn { min-height: 56px; padding: 0 28px; font-size: 18px; font-weight: 600; }
-  .details { display: flex; flex-direction: column; gap: 4px; font-size: 16px; color: var(--soft-on-ink); }
-  .details a { color: var(--ground); }
-
-  footer { background: var(--ink); color: var(--muted-on-ink); border-top: 1px solid var(--ink-2); }
-  .foot { display: flex; flex-direction: column; gap: 14px; padding-block: 28px; }
-  .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; color: var(--ground); }
-  .row .mono { font-size: 13px; color: var(--muted-on-ink); }
-  .credits { font-size: 12px; line-height: 1.6; }
-  @media (max-width: 640px) { .contact { padding-block: 80px; } }
+  .contact { position: relative; padding-top: clamp(96px, 16svh, 180px); overflow: clip; }
+  .text { padding-inline: var(--pad); display: grid; gap: 22px; justify-items: start; position: relative; z-index: 1; }
+  h2 { font-size: var(--h1); letter-spacing: -.04em; max-width: 8em; }
+  .contact img { width: 100%; height: auto; margin-top: clamp(-190px, -9vw, 0px); }
+  footer { background: var(--casing); padding: 34px var(--pad) 40px; font-size: var(--small); display: grid; gap: 22px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px 40px; font-size: 17px; }
+  .home { display: inline-flex; gap: 10px; align-items: center; font-weight: 600; margin-right: auto; }
+  footer p { max-width: 76ch; opacity: .75; }
+  @media (max-width: 760px) { .contact img { width: 190%; max-width: none; margin-left: -45%; } }
 </style>

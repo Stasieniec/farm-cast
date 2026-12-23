@@ -1,0 +1,17 @@
+---
+// A box that plays rendered frames. Shows `poster` until the first frame is painted.
+interface Props { set: 'bed' | 'crates' | 'potato'; alt: string; class?: string; eager?: boolean }
+const { set, alt, class: cls, eager = false } = Astro.props;
+const all = import.meta.glob<string>('../assets/frames/*/*.webp', { eager: true, query: '?url', import: 'default' });
+const urls = Object.keys(all).filter((k) => k.includes(`/frames/${set}/`)).sort().map((k) => all[k]);
+---
+<div class:list={['scrub', cls]} data-frames={JSON.stringify(urls)}>
+  <img class="poster" src={urls[0]} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
+  <noscript><img src={urls[urls.length - 1]} alt="" /></noscript>
+  <canvas aria-hidden="true"></canvas>
+  <slot />
+</div>
+
+<style>
+  .scrub.live .poster { opacity: 0; }
+</style>

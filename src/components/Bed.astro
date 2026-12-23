@@ -1,0 +1,133 @@
+---
+import Scrub from './Scrub.astro';
+import { bed, site } from '../content';
+import caps from '../data/caps.json';
+
+// caps: [x, y, radius, diameter in cm] per mushroom in the last frame, written by render/block.py
+const W = 1000, H = 800;
+const rings = [...caps].sort((a, b) => a[0] - b[0]);
+const covered = (c: number[]) => rings.some((d) => d !== c && d[1] > c[1] && Math.hypot((d[0] - c[0]) * W, (d[1] - c[1]) * H) < d[2] * W * 0.95);
+const bins = [
+  ['Over 6 cm', (d: number) => d >= 6], ['5 to 6 cm', (d: number) => d >= 5 && d < 6],
+  ['4 to 5 cm', (d: number) => d >= 4 && d < 5], ['Under 4 cm', (d: number) => d < 4],
+] as const;
+const counts = bins.map(([label, f]) => ({ label, n: caps.filter((c) => f(c[3])).length }));
+const most = Math.max(...counts.map((c) => c.n));
+---
+<section id="top" class="track on-blue" style="--len:7.5" data-tone="light">
+  <div class="stage">
+    <Scrub set="bed" class="block" eager alt="A block of mushroom growing bed. Mycelium spreads through it, pins appear and grow into a full flush of white champignons.">
+      <svg class="rings" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        {rings.map((c) => (
+          <g>
+            <ellipse cx={c[0] * W} cy={c[1] * H + c[2] * 68} rx={c[2] * W * 0.97} ry={c[2] * W * 0.84} />
+            {c[2] > 0.028 && !covered(c) && <text x={c[0] * W} y={c[1] * H + c[2] * 68 + 4}>{c[3].toFixed(1)}</text>}
+          </g>
+        ))}
+      </svg>
+    </Scrub>
+
+    <div class="cap hero" data-from="-1" data-to=".07">
+      <h1>{bed.headline}</h1>
+      <p>{bed.lede}</p>
+      <a class="btn" href={`mailto:${site.email}`}>{site.cta}</a>
+    </div>
+    <div id="mushrooms" class="cap low" data-from=".13" data-to=".29">
+      <h2>{bed.casing.title}</h2><p>{bed.casing.body}</p>
+    </div>
+    <div class="cap low charted" data-from=".36" data-to=".53">
+      <h2>{bed.pins.title}</h2><p>{bed.pins.body}</p>
+    </div>
+    <div class="cap low charted" data-from=".57" data-to=".74">
+      <h2>{bed.flush.title}</h2><p>{bed.flush.body}</p>
+    </div>
+    <div class="cap low" data-from=".8" data-to="2">
+      <h2>{bed.sized.title}</h2>
+      <dl>
+        {counts.map((c) => <div><dt>{c.label}</dt><dd><i style={`--w:${c.n / most}`}></i>{c.n}</dd></div>)}
+      </dl>
+    </div>
+    <figure class="cap chart" data-from=".36" data-to=".74">
+      <svg viewBox="0 0 320 96" role="img" aria-label={bed.chart.label}>
+        <path class="band" /><path class="mid" /><path class="axis" d="M0 95.5H320" />
+      </svg>
+      <figcaption><span>{bed.chart.now}</span><span class="pick">{bed.chart.pick}</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .stage :global(.block) { position: absolute; right: -2vw; bottom: 0; width: min(74vw, 116svh); aspect-ratio: 5 / 4; transform: translate(calc(var(--in, 0) * 9vw), calc(var(--in, 0) * 15svh)); }
+  .rings { overflow: visible; }
+  .rings g { opacity: 0; transition: opacity .2s; }
+  .rings g.on { opacity: 1; }
+  .rings ellipse { fill: none; stroke: var(--gill); stroke-width: 1.7; }
+  .rings text { font: 600 12px var(--font); text-anchor: middle; fill: var(--casing); font-variant-numeric: tabular-nums; }
+
+  .cap { position: absolute; left: var(--pad); transition: opacity .3s; }
+  :global(.js) .cap { opacity: 0; pointer-events: none; }
+  :global(.js) .cap.on { opacity: 1; pointer-events: auto; }
+  .hero { top: clamp(92px, 13svh, 150px); display: flex; flex-direction: column; align-items: flex-start; gap: clamp(18px, 2.6svh, 30px); }
+  .hero h1 { max-width: 9.6em; }
+  .hero p { max-width: 21em; }
+  .low { bottom: clamp(28px, 7svh, 72px); width: min(26vw, 420px); display: flex; flex-direction: column; gap: 16px; }
+  .charted { bottom: calc(clamp(28px, 7svh, 72px) + 172px); }
+  .chart { bottom: clamp(28px, 7svh, 72px); width: min(26vw, 360px); }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .band { fill: var(--gill); opacity: .38; }
+  .mid { fill: none; stroke: #fff; stroke-width: 2; }
+  .axis { stroke: #fff; opacity: .5; }
+  figcaption { position: relative; font-size: var(--small); padding-top: 6px; }
+  .pick { position: absolute; left: 66%; transform: translateX(-50%); }
+
+  dl { margin: 6px 0 0; display: grid; gap: 7px; font-size: 17px; font-variant-numeric: tabular-nums; }
+  dl div { display: grid; grid-template-columns: 6em 1fr; align-items: center; }
+  dd { margin: 0; display: flex; align-items: center; gap: 10px; }
+  dd i { height: 12px; width: calc(var(--w) * 78%); background: var(--gill); transform-origin: left; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+  :global(.js) .cap:not(.on) dd i { transform: scaleX(0); }
+
+  .hero p { font-size: calc(var(--body) * 1.08); }
+
+  :global(html:not(.js)) .cap { position: relative; inset: auto; padding-block: 24px; margin-left: var(--pad); }
+  :global(html:not(.js) .block) { position: relative; right: auto; }
+
+  @media (max-width: 760px), (max-aspect-ratio: 1/1) {
+    .stage :global(.block) { right: auto; left: 50%; bottom: 3svh; width: min(118vw, 74svh); transform: translate(-50%, calc(var(--in, 0) * 4svh)); }
+    .low, .charted { bottom: auto; top: 84px; width: calc(100vw - 2 * var(--pad)); gap: 10px; }
+    .chart { bottom: auto; top: 252px; width: min(70vw, 340px); }
+    .hero { top: 84px; right: var(--pad); }
+  }
+  @media (max-height: 640px) and (min-width: 761px) { :root { --h1: 52px; } .hero h1 { font-size: 52px; } }
+</style>
+
+<script>
+  import { Scrub, along, pin } from '../scripts/scrub';
+  const track = document.querySelector<HTMLElement>('#top')!;
+  const film = new Scrub(track.querySelector<HTMLElement>('.scrub')!);
+  const caps = [...track.querySelectorAll<HTMLElement>('.cap')];
+  const rings = [...track.querySelectorAll('.rings g')];
+  const band = track.querySelector('.band')!, mid = track.querySelector('.mid')!;
+
+  // Kilos per day around picking, with a range that tightens as p grows.
+  const curve = (k: number) => Array.from({ length: 65 }, (_, i) => {
+    const x = i * 5; return [x, 95 - k * Math.exp(-(((x - 211) / 34) ** 2))];
+  });
+  const path = (a: number[][]) => a.map(([x, y]) => `${x} ${y.toFixed(1)}`).join('L');
+  const chart = (s: number) => {
+    band.setAttribute('d', `M${path(curve(62 + 30 * s))}L${path(curve(62 - 34 * s).reverse())}Z`);
+    mid.setAttribute('d', `M${path(curve(62))}`);
+  };
+
+  pin(track, (p) => {
+    film.seek(along(p, [[0.03, 0], [0.3, 0.33], [0.36, 0.42], [0.54, 0.62], [0.75, 1]]));
+    // The block starts low, clear of the headline, and moves up as the headline leaves.
+    track.style.setProperty('--in', along(p, [[0.01, 1], [0.12, 0]]).toFixed(4));
+    for (const c of caps) c.classList.toggle('on', p > +c.dataset.from! && p < +c.dataset.to!);
+    chart(along(p, [[0.38, 1], [0.72, 0.22]]));
+    const n = along(p, [[0.77, 0], [0.88, rings.length]]);
+    rings.forEach((r, i) => r.classList.toggle('on', i < n));
+  }, () => film.load());
+
+  // Keyboard focus on the hero button from further down brings the hero back.
+  track.querySelector('.hero')!.addEventListener('focusin', () => { if (!track.querySelector('.hero.on')) scrollTo(0, 0); });
+</script>
