@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mushroom bed scroll sketch</title>
+<meta name="claude:search" content="Scroll prototype for a mushroom and crop forecasting website. A 3D block of growing bed fills with mycelium, pins and white mushrooms as you scroll, then each cap is measured and a forecast appears. Includes a potato field block, a close-up, and buttons to try four background colours.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#2450b4;--ink:#fff;--mk:#ffd9cf}
+:root[data-c=gill]{--bg:#dfb0a2;--ink:#24130d;--mk:#1d3f98}
+:root[data-c=hall]{--bg:#1c1512;--ink:#f3ede4;--mk:#f0b3a0}
+:root[data-c=grey]{--bg:#c6c7c3;--ink:#1b1916;--mk:#2450b4}
+*{box-sizing:border-box;min-width:0}html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 'Familjen Grotesk',system-ui,sans-serif;transition:background .5s,color .5s}
+h1,h2,p{margin:0}h1,h2{font-weight:500;letter-spacing:-.03em;line-height:1;text-wrap:balance}
+h1{font-size:clamp(38px,6.2vw,92px)}h2{font-size:clamp(32px,4.4vw,64px)}
+#track{height:850vh;position:relative}#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#pic{position:absolute;right:max(-4vw,-60px);top:50%;transform:translateY(-47%);width:min(74vw,118vh);aspect-ratio:5/4}
+#pic canvas,#pic svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{position:absolute;left:max(4vw,20px);bottom:max(9vh,64px);width:min(30ch,38vw);opacity:0;transition:opacity .35s;pointer-events:none}.cap.on{opacity:1}
+.cap p{margin-top:14px;font-size:19px}#c0{width:min(9.4em,56vw);font-size:clamp(38px,6.2vw,92px);bottom:auto;top:max(12vh,84px)}#c0 p{font-size:19px;max-width:32ch;letter-spacing:0}
+#logo{position:absolute;left:max(4vw,20px);top:26px;font-weight:600;font-size:21px;letter-spacing:-.02em}
+svg ellipse{fill:none;stroke:var(--mk);stroke-width:1.6;vector-effect:non-scaling-stroke}svg text{fill:var(--mk);font:600 13px 'Familjen Grotesk',sans-serif;text-anchor:middle}
+.bars{margin-top:20px;display:grid;gap:8px}.bars div{display:grid;grid-template-columns:86px 1fr 28px;gap:10px;align-items:center;font-size:16px}.bars i{height:12px;background:var(--mk);display:block}
+#fc{display:block;width:100%;height:auto;margin-top:18px;overflow:visible}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:4vw;align-items:center;padding:12vh max(4vw,20px)}.row img{width:100%;height:auto;display:block}.row p{margin-top:16px;max-width:36ch}
+#macro{position:relative;min-height:100vh;display:grid;align-items:end;overflow:hidden}#macro img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}#macro h2{position:relative;padding:0 max(4vw,20px) 110px;color:#fff;text-shadow:0 0 40px #0009}
+#pal{position:fixed;right:16px;bottom:16px;display:flex;gap:6px;padding:6px;background:#fff;border-radius:8px;z-index:5;align-items:center}#pal button{width:44px;height:44px;border:2px solid #fff;border-radius:5px;cursor:pointer}#pal button[aria-pressed=true]{outline:3px solid #111}
+#pal button:focus-visible{outline:3px dashed #111}
+#note{position:fixed;left:max(4vw,20px);bottom:18px;font-size:14px;opacity:.75;z-index:4;max-width:calc(100vw - 260px)}
+@media(max-width:760px){#pic{width:112vw;right:-6vw;top:auto;bottom:25vh;transform:none}.cap{width:auto;right:20px;bottom:auto;top:76px}#c0{width:auto;top:76px}.cap p,#c0 p{font-size:17px;margin-top:10px}#fc{max-width:300px}.row{grid-template-columns:1fr}}
+</style></head><body>
+<div id="track"><div id="stage"><div id="logo">farm-cast</div>
+<div id="pic"><canvas id="cv" width="880" height="704"></canvas><svg id="ov" viewBox="0 0 880 704" aria-hidden="true"></svg></div>
+<div class="cap on" id="c0"><h1>We measure what food production has always guessed.</h1><p>Scroll to grow the bed.</p></div>
+<div class="cap" id="c1"><h2>Casing is on</h2><p>Mycelium works its way up from the compost.</p></div>
+<div class="cap" id="c2"><h2>First pins</h2><p>This is when we forecast the flush.</p><svg id="fc" viewBox="0 0 320 130" role="img" aria-label="Sample forecast curve with a range"></svg></div>
+<div class="cap" id="c3"><h2>First flush</h2><p>The range narrows every day until picking.</p></div>
+<div class="cap" id="c4"><h2>Every cap, sized</h2><div class="bars" id="bars"></div></div>
+</div></div>
+<section class="row"><div><h2>Same idea, underground</h2><p>Potatoes per field, before anyone digs.</p></div><img src="potato.webp" width="880" height="704" alt="Cut block of a potato field with ridges, plants and tubers visible in the soil"></section>
+<section id="macro"><img src="macro.webp" alt="Close-up of champignons growing out of dark casing soil with white mycelium"><h2>What do you still guess?</h2></section>
+<div id="note">Sketch. Mushrooms, sizes, curve and text are placeholders.</div>
+<div id="pal" role="group" aria-label="Background colour"></div>
+<script>{
+const $=i=>document.getElementById(i),N=42,im=[],cx=$('cv').getContext('2d');let cur=-1;
+for(let i=0;i<N;i++){const m=new Image();m.src=`f/${i}.webp`;m.onload=()=>{if(cur<0||i===cur){cur=-1;tick()}};im.push(m)}
+const J=/*CAPS*/[[0.1773,0.4708,0.0246,4.0],[0.1954,0.4972,0.0484,7.7],[0.2027,0.4551,0.0228,3.8],[0.2416,0.375,0.0346,6.1],[0.2618,0.4492,0.0415,6.9],[0.269,0.4044,0.0393,6.7],[0.2736,0.5545,0.0237,3.7],[0.2883,0.4918,0.0405,6.5],[0.3005,0.356,0.0224,4.1],[0.3025,0.3763,0.0238,4.2],[0.3066,0.2954,0.0355,6.7],[0.3272,0.4848,0.0223,3.7],[0.3328,0.545,0.0363,5.7],[0.3391,0.4032,0.0244,4.3],[0.3423,0.347,0.022,4.0],[0.3425,0.4362,0.0286,4.9],[0.3686,0.2945,0.0191,3.7],[0.3694,0.4659,0.0234,3.9],[0.3722,0.3591,0.0321,5.7],[0.3831,0.2441,0.0255,5.0],[0.3845,0.3419,0.0196,3.6],[0.3866,0.5541,0.023,3.6],[0.3884,0.4851,0.0416,6.7],[0.3917,0.2972,0.031,5.8],[0.3928,0.39,0.0297,5.2],[0.401,0.2792,0.0194,3.7],[0.4074,0.4766,0.0219,3.6],[0.4164,0.3445,0.0201,3.7],[0.4197,0.574,0.0289,4.4],[0.4273,0.4225,0.0339,5.7],[0.4401,0.3621,0.0225,4.0],[0.4446,0.2599,0.0256,5.0],[0.4459,0.5103,0.0405,6.4],[0.4485,0.3828,0.0282,4.9],[0.4542,0.3151,0.0294,5.4],[0.4572,0.6023,0.0314,4.7],[0.46,0.2693,0.0335,6.4],[0.4738,0.4818,0.0304,5.0],[0.48,0.3542,0.0235,4.3],[0.4857,0.4328,0.0288,4.9],[0.4916,0.5684,0.0287,4.5],[0.4931,0.4005,0.0234,4.1],[0.5077,0.292,0.0289,5.4],[0.5085,0.3388,0.0221,4.1],[0.5107,0.2749,0.0187,3.6],[0.524,0.5061,0.0341,5.5],[0.5306,0.4586,0.03,5.0],[0.5324,0.3659,0.0313,5.6],[0.5341,0.546,0.0236,3.7],[0.5375,0.4254,0.0247,4.2],[0.5468,0.2947,0.019,3.6],[0.5486,0.5865,0.0451,6.8],[0.554,0.3434,0.0265,4.8],[0.5594,0.4008,0.0265,4.6],[0.5923,0.538,0.0407,6.3],[0.5936,0.4674,0.04,6.5],[0.6024,0.4583,0.0222,3.7],[0.6086,0.4268,0.0237,4.1],[0.612,0.3684,0.0349,6.1],[0.6126,0.6272,0.0273,4.1],[0.6171,0.5207,0.0236,3.8],[0.6236,0.3038,0.0426,7.8],[0.649,0.5838,0.0337,5.1],[0.652,0.4306,0.0338,5.7],[0.6673,0.4156,0.0239,4.1],[0.6758,0.4768,0.0351,5.7],[0.6796,0.3651,0.0231,4.1],[0.685,0.5293,0.0369,5.8],[0.7041,0.3396,0.0228,4.2],[0.7059,0.4445,0.0254,4.3],[0.7205,0.3774,0.0376,6.5],[0.725,0.5306,0.0236,3.8],[0.7262,0.3635,0.0214,3.8],[0.7363,0.4318,0.0215,3.7],[0.7592,0.4554,0.0391,6.4],[0.7663,0.3438,0.0321,5.8],[0.7802,0.4356,0.0235,4.0],[0.7935,0.3954,0.0295,5.2],[0.8234,0.371,0.0273,4.9]]/*END*/;
+$('ov').innerHTML=J.map((c,i)=>`<g opacity="0"><ellipse cx="${c[0]*880}" cy="${c[1]*704+c[2]*60}" rx="${c[2]*880*.97}" ry="${c[2]*880*.84}"/>${c[2]*880>27?`<text x="${c[0]*880}" y="${c[1]*704+5}" style="fill:#1b1916">${c[3].toFixed(1)}</text>`:''}</g>`).join('');
+const gs=[...$('ov').children],B=[['Over 6 cm',c=>c>=6],['5 to 6 cm',c=>c>=5&&c<6],['4 to 5 cm',c=>c>=4&&c<5],['Under 4 cm',c=>c<4]].map(([n,f])=>[n,J.filter(c=>f(c[3])).length]),mx=Math.max(...B.map(b=>b[1]));
+$('bars').innerHTML=B.map(b=>`<div><span>${b[0]}</span><i style="width:${b[1]/mx*100}%"></i><span>${b[1]}</span></div>`).join('');
+const c=t=>112-92*Math.exp(-(((t-.55)/.17)**2)),pt=(k)=>[...Array(41)].map((_,i)=>{const t=i/40,v=112-(112-c(t))*k;return `${t*320},${v.toFixed(1)}`});
+$('fc').innerHTML=`<path d="M${pt(1.2).join('L')}L${pt(.72).reverse().join('L')}Z" fill="var(--mk)" opacity=".4"/><path d="M${pt(.96).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M0 112H320" stroke="var(--ink)" opacity=".6"/>`;
+const cl=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
+function tick(){const r=$('track').getBoundingClientRect(),p=cl(-r.top,0,r.height-innerHeight),f=Math.round(cl(p,.03,.76)*(N-1));
+ if(f!==cur){let k=f;while(k>0&&!(im[k].complete&&im[k].naturalWidth))k--;if(im[k].naturalWidth){cx.clearRect(0,0,880,704);cx.drawImage(im[k],0,0,880,704);if(k===f)cur=f}}
+ const s=p<.09?0:p<.33?1:p<.55?2:p<.79?3:4;for(let i=0;i<5;i++)$('c'+i).classList.toggle('on',i===s);
+ const q=cl(p,.79,.93);gs.forEach((g,i)=>g.setAttribute('opacity',cl(q*gs.length,i*.9,i*.9+4)))}
+addEventListener('scroll',()=>requestAnimationFrame(tick),{passive:true});addEventListener('resize',tick);
+const C=[['blue','#2450b4','Punnet blue'],['gill','#dfb0a2','Gill pink'],['hall','#1c1512','Dark hall'],['grey','#c6c7c3','Studio grey']],set=k=>{document.documentElement.dataset.c=k;document.querySelectorAll('#pal button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))};
+$('pal').innerHTML=C.map(c=>`<button data-k="${c[0]}" style="background:${c[1]}" aria-label="${c[2]}" title="${c[2]}"></button>`).join('');$('pal').onclick=e=>{const k=e.target.dataset.k;if(k)set(k)};set('blue');tick();
+}</script></body></html>
