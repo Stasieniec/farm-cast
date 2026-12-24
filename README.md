@@ -19,7 +19,8 @@ Images go through `astro:assets` and are converted to WebP at build time.
 
 The growing bed, crates, potato field and close-up are rendered in Blender (Cycles, CPU is enough)
 by the scripts in `render/`, then saved as WebP in `src/assets/frames/<bed|crates|potato>/`.
-`render/seq.sh` has the commands. `src/data/caps.json` holds the position and size of every cap in
+`render/seq.sh` has the commands, `render/to_webp.py` converts the PNGs. The crate frames are flattened
+onto the page blue (`crates 1.06 '#2450b4'`) to save space, so a new blue means converting them again. `src/data/caps.json` holds the position and size of every cap in
 the last bed frame, so re-rendering that frame means copying its `.json` there too.
 
 ## Deploy
@@ -32,6 +33,8 @@ Live at https://farm-cast.com (www redirects to it), Cloudflare Worker `farm-cas
 - From a Claude cloud container: `npm run deploy:container`. Wrangler's asset upload fails
   there, so `scripts/deploy-from-container.mjs` bundles `dist/` into the Worker script instead.
   Same Worker name, so the two replace each other.
+  Everything has to fit in the 10 MB (compressed) Worker script limit of the paid plan; the site was
+  at 9.6 MB on 2026-12-24. `npm run deploy` has no such limit.
 
 Cloudflare Web Analytics runs through the beacon in `src/layouts/Base.astro` (cookieless).
 hello@farm-cast.com is handled by Cloudflare Email Routing.

@@ -4,7 +4,7 @@
 // Normal deploys use wrangler.jsonc (Workers static assets) via `npm run deploy` or Cloudflare's
 // Git integration; both use the Worker name farm-cast-site, so either one replaces the other.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,7 +24,14 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 const files = walk(dist).map((p) => '/' + relative(dist, p).split('\\').join('/'));
 
-const imports = files.map((f, i) => `import f${i} from ${JSON.stringify(join(dist, f.slice(1)))};`).join('\n');
+// Page scripts have to be served as text. Imported under their own name, Wrangler would bundle them as code.
+const source = (f, i) => {
+  if (extname(f) !== '.js') return join(dist, f.slice(1));
+  const copy = join(out, `script${i}.txt`);
+  copyFileSync(join(dist, f.slice(1)), copy);
+  return copy;
+};
+const imports = files.map((f, i) => `import f${i} from ${JSON.stringify(source(f, i))};`).join('\n');
 const table = files.map((f, i) => `  ${JSON.stringify(f)}: [f${i}, ${JSON.stringify(types[extname(f)] || 'application/octet-stream')}],`).join('\n');
 
 writeFileSync(join(out, 'worker.js'), `${imports}
@@ -64,4 +71,4 @@ writeFileSync(join(out, 'wrangler.json'), JSON.stringify({
 }, null, 2));
 
 console.log(`bundling ${files.length} files`);
-execFileSync('npx', ['wrangler', 'deploy', '--config', join(out, 'wrangler.json')], { cwd: out, stdio: 'inherit' });
+execFileSync('npx', ['wrangler', 'deploy', '--config', join(out, 'wrangler.json'), ...process.argv.slice(2)], { cwd: out, stdio: 'inherit' });
