@@ -3,9 +3,13 @@
 interface Props { set: 'bed' | 'crates' | 'potato'; alt: string; class?: string; eager?: boolean }
 const { set, alt, class: cls, eager = false } = Astro.props;
 const all = import.meta.glob<string>('../assets/frames/*/*.webp', { eager: true, query: '?url', import: 'default' });
+const flows = import.meta.glob<string>('../assets/flow/*.webp', { eager: true, query: '?url', import: 'default' });
+const flow = (n: number) => flows[`../assets/flow/${set}-${n}.webp`];
+// Flat background the player removes. The crates keep theirs, for the soft shadows.
+const key = { bed: '#2450b4', potato: '#e2b246', crates: undefined }[set];
 const urls = Object.keys(all).filter((k) => k.includes(`/frames/${set}/`)).sort().map((k) => all[k]);
 ---
-<div class:list={['scrub', cls]} data-frames={JSON.stringify(urls)}>
+<div class:list={['scrub', cls]} data-frames={JSON.stringify(urls)} data-flow1={flow(1)} data-flow2={flow(2)} data-key={key}>
   <img class="poster" src={urls[0]} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
   <noscript><img src={urls[urls.length - 1]} alt="" /></noscript>
   <canvas aria-hidden="true"></canvas>

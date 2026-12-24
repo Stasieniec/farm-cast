@@ -106,9 +106,10 @@ const most = Math.max(...counts.map((c) => c.n));
 </style>
 
 <script>
-  import { Scrub, along, pin } from '../scripts/scrub';
+  import { Film, along, glide, pin } from '../scripts/scrub';
   const track = document.querySelector<HTMLElement>('#top')!;
-  const film = new Scrub(track.querySelector<HTMLElement>('.scrub')!);
+  const film = new Film(track.querySelector<HTMLElement>('.scrub')!);
+  glide();
   const caps = [...track.querySelectorAll<HTMLElement>('.cap')];
   const rings = [...track.querySelectorAll('.rings g')];
   const band = track.querySelector('.band')!, mid = track.querySelector('.mid')!;

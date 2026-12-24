@@ -23,6 +23,15 @@ by the scripts in `render/`, then saved as WebP in `src/assets/frames/<bed|crate
 onto the page blue (`crates 1.06 '#2450b4'`) to save space, so a new blue means converting them again. `src/data/caps.json` holds the position and size of every cap in
 the last bed frame, so re-rendering that frame means copying its `.json` there too.
 
+## Smooth scrolling
+
+`src/scripts/scrub.ts` has three parts: Lenis for the glide of the page, a spring that every pinned
+scene follows, and a WebGL player that draws the moments between two frames. For the last one,
+`render/flow.py` measures how things move from frame to frame and writes `src/assets/flow/`; run it
+again whenever the bed or potato frames change. The crates have no motion maps because the falling
+mushrooms move too far between frames, so they have three times the frames instead.
+`STIFF` in `pin()` and `lerp` in `glide()` set how loose it all feels.
+
 ## Deploy
 
 Live at https://farm-cast.com (www redirects to it), Cloudflare Worker `farm-cast-site`.

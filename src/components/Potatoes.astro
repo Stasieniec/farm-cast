@@ -42,8 +42,8 @@ import region from '../assets/work/region-fields.jpg';
 </style>
 
 <script>
-  import { Scrub, along, pin } from '../scripts/scrub';
+  import { Film, along, pin } from '../scripts/scrub';
   const track = document.querySelector<HTMLElement>('#potatoes')!;
-  const film = new Scrub(track.querySelector<HTMLElement>('.scrub')!);
+  const film = new Film(track.querySelector<HTMLElement>('.scrub')!);
   pin(track, (p) => film.seek(along(p, [[0, 0.08], [0.85, 1]])), () => film.load());
 </script>

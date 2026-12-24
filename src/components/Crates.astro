@@ -20,10 +20,10 @@ import { crates } from '../content';
 </style>
 
 <script>
-  import { Scrub, along, pin } from '../scripts/scrub';
+  import { Film, along, pin } from '../scripts/scrub';
   const track = document.querySelector<HTMLElement>('#sizes')!;
   const box = track.querySelector<HTMLElement>('.scrub')!;
-  const film = new Scrub(box);
+  const film = new Film(box);
   pin(track, (p) => {
     film.seek(along(p, [[0, 0], [0.88, 1]]));
     box.style.setProperty('--pan', String(along(p, [[0.1, 0], [0.9, 1]])));
