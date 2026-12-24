@@ -134,10 +134,10 @@ S.render.resolution_x=W;S.render.resolution_y=int(W*.56);S.render.image_settings
 
 # args: _ <out dir> <width> <samples> <frames to render, comma separated or 'all'>
 import os
-want=A[4];n=40;fr=[int(1+195*(i/(n-1))**1) for i in range(n)]
+want=A[4];n=118;fr=[int(1+195*i/(n-1)) for i in range(n)] # n=40 gives every third of these
 idx=range(n) if want=='all' else [int(x) for x in want.split(',')]
 for f in range(1,198):
     S.frame_set(f)
     for i in idx:
-        p=f'{OUT}/{i:02d}.png'
+        p=f'{OUT}/{i:03d}.png'
         if fr[i]==f and not os.path.exists(p):S.render.filepath=p;bpy.ops.render.render(write_still=True);print('frame',i,round(time.time()-T0,1),flush=True)

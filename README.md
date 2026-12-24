@@ -37,7 +37,7 @@ Live at https://farm-cast.com (www redirects to it), Cloudflare Worker `farm-cas
   at 9.6 MB on 2026-12-24. `npm run deploy` has no such limit.
 
 Cloudflare Web Analytics runs through the beacon in `src/layouts/Base.astro` (cookieless).
-hello@farm-cast.com is handled by Cloudflare Email Routing.
+Mail for the domain is on Google Workspace. The contact address on the site is in `src/content.ts`.
 
 ## Images
 

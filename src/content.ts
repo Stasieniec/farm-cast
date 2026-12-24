@@ -4,7 +4,7 @@ export const site = {
   title: 'farm-cast: yield, size and timing forecasts for mushroom growers and farms',
   description:
     'Forecasts of yield, size and timing for mushroom growers, food processors and large farms, from cameras, satellites and your own records.',
-  email: 'hello@farm-cast.com',
+  email: 'filip.pieniak@farm-cast.com',
   locations: 'Amsterdam and Warsaw',
   cta: 'Talk to the founders',
   credits: [
