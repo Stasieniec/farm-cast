@@ -42,8 +42,7 @@ Live at https://farm-cast.com (www redirects to it), Cloudflare Worker `farm-cas
 - From a Claude cloud container: `npm run deploy:container`. Wrangler's asset upload fails
   there, so `scripts/deploy-from-container.mjs` bundles `dist/` into the Worker script instead.
   Same Worker name, so the two replace each other.
-  Everything has to fit in the 10 MB (compressed) Worker script limit of the paid plan; the site was
-  at 9.6 MB on 2026-12-24. `npm run deploy` has no such limit.
+  The Worker script can be 64 MB uncompressed (Cloudflare docs, 2026-12-24); the site is 11.2 MB.
 
 Cloudflare Web Analytics runs through the beacon in `src/layouts/Base.astro` (cookieless).
 Mail for the domain is on Google Workspace. The contact address on the site is in `src/content.ts`.
