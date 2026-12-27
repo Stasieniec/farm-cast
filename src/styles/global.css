@@ -44,3 +44,5 @@ p { text-wrap: pretty; }
 .js .stage { position: sticky; top: 0; height: 100svh; }
 .scrub { position: relative; }
 .scrub > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.answer { min-height: 100svh; padding: clamp(96px, 16svh, 180px) var(--pad); display: grid; gap: 24px; align-content: start; justify-items: start; }

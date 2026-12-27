@@ -74,4 +74,16 @@ export const team = {
 export const contact = {
   heading: 'What do you still guess?',
   body: 'Tell us the crop, the scale and what you measure.',
+  fields: { name: 'Name', company: 'Company or farm', email: 'Email', message: 'Message' },
+  send: 'Send',
+  sending: 'Sending',
+  sent: { title: 'Sent', body: 'We will reply to the email address you gave.' },
+  notSent: 'Not sent',
+  back: 'Back to the site',
+  errors: {
+    email: 'This email address looks incomplete.',
+    message: 'Write a line or two first.',
+    long: 'This is too long. Shorten it a little.',
+    failed: 'It did not send. Try again, or write to',
+  },
 };

@@ -48,6 +48,17 @@ Live at https://farm-cast.com (www redirects to it), Cloudflare Worker `farm-cas
 Cloudflare Web Analytics runs through the beacon in `src/layouts/Base.astro` (cookieless).
 Mail for the domain is on Google Workspace. The contact address on the site is in `src/content.ts`.
 
+## Contact form
+
+`src/components/Contact.astro` posts to `/api/contact`, handled by `worker/contact.js` in both kinds of deploy.
+It mails the message through Cloudflare Email Service from form@farm-cast.com to the addresses in the Worker
+secret `CONTACT_TO` (comma separated, each one a verified destination address in the Cloudflare account), with
+reply-to set to the sender. Nothing is stored. Spam protection: a hidden field, a same-site check and at most
+5 messages a minute per IP address. Without the secret every message fails and the visitor sees the email address.
+
+The domain is deliberately not onboarded to Email Sending: verified addresses don't need it, and onboarding
+adds a `p=reject` DMARC record that would also apply to the Google mailboxes.
+
 ## Images
 
 - `src/assets/work/aerial-fields.jpg`: orthophoto © GUGiK with ARiMR potato fields coloured by

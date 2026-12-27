@@ -1,0 +1,11 @@
+---
+// Where the contact form lands in browsers without JavaScript.
+import Base from '../layouts/Base.astro';
+import { contact } from '../content';
+---
+<Base noindex>
+  <main id="main" class="on-blue answer">
+    <h1>{contact.sent.title}</h1><p>{contact.sent.body}</p>
+    <a class="btn" href="/#contact">{contact.back}</a>
+  </main>
+</Base>

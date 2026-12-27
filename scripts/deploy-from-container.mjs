@@ -4,7 +4,7 @@
 // Normal deploys use wrangler.jsonc (Workers static assets) via `npm run deploy` or Cloudflare's
 // Git integration; both use the Worker name farm-cast-site, so either one replaces the other.
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,17 +34,19 @@ const source = (f, i) => {
 const imports = files.map((f, i) => `import f${i} from ${JSON.stringify(source(f, i))};`).join('\n');
 const table = files.map((f, i) => `  ${JSON.stringify(f)}: [f${i}, ${JSON.stringify(types[extname(f)] || 'application/octet-stream')}],`).join('\n');
 
-writeFileSync(join(out, 'worker.js'), `${imports}
+writeFileSync(join(out, 'worker.js'), `import { contact } from ${JSON.stringify(join(root, 'worker/contact.js'))};
+${imports}
 const files = {
 ${table}
 };
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     if (url.hostname === 'www.farm-cast.com') {
       url.hostname = 'farm-cast.com';
       return Response.redirect(url.toString(), 301);
     }
+    if (url.pathname === '/api/contact') return contact(request, env);
     let path = decodeURIComponent(url.pathname);
     if (path.endsWith('/')) path += 'index.html';
     const hit = files[path] || files[path + '/index.html'];
@@ -56,7 +58,12 @@ export default {
 };
 `);
 
+// The form's mail and rate limit settings come from wrangler.jsonc, so they are only written down once.
+const config = JSON.parse(readFileSync(join(root, 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''));
+
 writeFileSync(join(out, 'wrangler.json'), JSON.stringify({
+  send_email: config.send_email,
+  ratelimits: config.ratelimits,
   name: 'farm-cast-site',
   main: 'worker.js',
   compatibility_date: '2026-11-01',

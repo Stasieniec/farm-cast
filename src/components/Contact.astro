@@ -5,10 +5,21 @@ import { contact, site } from '../content';
 import macro from '../assets/macro.webp';
 ---
 <section id="contact" class="contact on-blue" data-tone="light" data-bar="var(--blue)">
-  <div class="text">
-    <h2>{contact.heading}</h2>
-    <p>{contact.body}</p>
-    <a class="btn" href={`mailto:${site.email}`}>{site.email}</a>
+  <div class="wrap">
+    <div class="text">
+      <h2>{contact.heading}</h2>
+      <p>{contact.body}</p>
+    </div>
+    <form action="/api/contact" method="post" data-errors={JSON.stringify(contact.errors)}>
+      <p class="field"><label for="c-name">{contact.fields.name}</label><input id="c-name" name="name" autocomplete="name" maxlength="100" /></p>
+      <p class="field"><label for="c-company">{contact.fields.company}</label><input id="c-company" name="company" autocomplete="organization" maxlength="150" /></p>
+      <p class="field wide"><label for="c-email">{contact.fields.email}</label><input id="c-email" name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="c-email-e" /><span class="err" id="c-email-e"></span></p>
+      <p class="field wide"><label for="c-message">{contact.fields.message}</label><textarea id="c-message" name="message" rows="5" maxlength="5000" required aria-describedby="c-message-e"></textarea><span class="err" id="c-message-e"></span></p>
+      <p class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></p>
+      <p class="end wide"><button class="btn" type="submit" data-busy={contact.sending}>{contact.send}</button><span class="status" role="alert"></span></p>
+      <template><a href={`mailto:${site.email}`}>{site.email}</a></template>
+    </form>
+    <div class="sent" tabindex="-1" hidden><h3>{contact.sent.title}</h3><p>{contact.sent.body}</p></div>
   </div>
   <Image src={macro} alt="Close-up of a champignon in the bed" widths={[800, 1300, 1800]} sizes="100vw" quality={80} />
 </section>
@@ -19,12 +30,85 @@ import macro from '../assets/macro.webp';
 
 <style>
   .contact { position: relative; padding-top: clamp(96px, 16svh, 180px); overflow: clip; }
-  .text { padding-inline: var(--pad); display: grid; gap: 22px; justify-items: start; position: relative; z-index: 1; }
-  h2 { font-size: var(--h1); letter-spacing: -.04em; max-width: 8em; }
-  .contact img { width: 100%; height: auto; margin-top: clamp(-190px, -9vw, 0px); }
+  .wrap { padding-inline: var(--pad); display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px clamp(32px, 6vw, 110px); align-items: start; position: relative; z-index: 1; }
+  .text { display: grid; gap: 22px; }
+  h2 { font-size: var(--h1); letter-spacing: -.04em; max-width: 6em; }
+  .text p { max-width: 24em; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 16px; }
+  form[hidden] { display: none; }
+  .wide { grid-column: 1 / -1; }
+  .field { display: grid; gap: 7px; align-content: start; }
+  label { font-size: 17px; font-weight: 500; }
+  input, textarea { width: 100%; border: 0; border-radius: 12px; background: var(--cap); color: var(--casing); font: inherit; padding: 13px 16px; }
+  input { height: 54px; }
+  textarea { display: block; resize: vertical; min-height: 132px; line-height: 1.35; }
+  [aria-invalid='true'] { box-shadow: 0 0 0 3px var(--gill); }
+  .err, .status { font-size: 17px; color: var(--gill); }
+  .err:empty { display: none; }
+  .trap { position: absolute; left: -9999px; }
+  .end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+  button { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+  button[aria-disabled='true'] { opacity: .7; cursor: default; }
+  .sent { display: grid; gap: 12px; align-content: center; min-height: 300px; outline: none; }
+  .sent[hidden] { display: none; }
+  .sent h3 { font-size: var(--h2); }
+  .contact img { width: 100%; height: auto; margin-top: clamp(-120px, -6vw, 0px); }
   footer { background: var(--casing); padding: 34px var(--pad) 40px; font-size: var(--small); display: grid; gap: 22px; }
   .row { display: flex; flex-wrap: wrap; gap: 12px 40px; font-size: 17px; }
   .home { display: inline-flex; gap: 10px; align-items: center; font-weight: 600; margin-right: auto; }
   footer p { max-width: 76ch; opacity: .75; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } .sent { min-height: 0; } }
+  @media (max-width: 480px) { form { grid-template-columns: 1fr; } }
   @media (max-width: 760px) { .contact img { width: 190%; max-width: none; margin-left: -45%; } }
 </style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contact form')!;
+  const done = document.querySelector<HTMLElement>('#contact .sent')!;
+  const button = form.querySelector('button')!, status = form.querySelector<HTMLElement>('.status')!;
+  const errors: Record<string, string> = JSON.parse(form.dataset.errors!);
+  const label = button.textContent!;
+  let busy = false;
+  form.noValidate = true;
+
+  const mark = (name: string, text: string) => {
+    const f = form.elements.namedItem(name) as HTMLInputElement;
+    f.setAttribute('aria-invalid', String(!!text));
+    document.getElementById(`c-${name}-e`)!.textContent = text;
+    return f;
+  };
+  const show = (kind: string) => {
+    if (kind === 'email' || kind === 'message') return void mark(kind, errors[kind]).focus();
+    status.textContent = errors[kind] ?? errors.failed;
+    if (!(kind in errors) || kind === 'failed') status.append(' ', form.querySelector('template')!.content.cloneNode(true));
+  };
+  form.addEventListener('input', (e) => {
+    const f = e.target as HTMLInputElement;
+    if (f.getAttribute('aria-invalid') === 'true' && f.validity.valid && f.value.trim()) mark(f.name, '');
+  });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    status.textContent = '';
+    const email = form.elements.namedItem('email') as HTMLInputElement, message = form.elements.namedItem('message') as HTMLTextAreaElement;
+    const bad = [!email.validity.valid && 'email', !message.value.trim() && 'message'].filter(Boolean) as string[];
+    mark('email', ''); mark('message', '');
+    if (bad.length) return bad.reverse().forEach(show);
+    busy = true;
+    button.setAttribute('aria-disabled', 'true');
+    button.textContent = button.dataset.busy!;
+    let result = 'failed';
+    try {
+      const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
+      result = (await r.json()).result;
+    } catch { /* stays failed */ }
+    busy = false;
+    button.removeAttribute('aria-disabled');
+    button.textContent = label;
+    if (result !== 'sent') return show(result);
+    form.reset();
+    form.hidden = true;
+    done.hidden = false;
+    done.focus({ preventScroll: true });
+  });
+</script>

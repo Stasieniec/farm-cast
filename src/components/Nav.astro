@@ -1,12 +1,12 @@
 ---
 import Mark from './Mark.astro';
-import { nav, site } from '../content';
+import { nav } from '../content';
 ---
 <header class="nav">
   <a class="home" href="#top" aria-label="farm-cast, back to top"><Mark /><span>farm-cast</span></a>
   <nav aria-label="Main">
     {nav.map((n) => <a href={n.href}>{n.label}</a>)}
-    <a class="mail" href={`mailto:${site.email}`}>Email us</a>
+    <a class="mail" href="#contact">Contact</a>
   </nav>
 </header>
 

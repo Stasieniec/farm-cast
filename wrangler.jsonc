@@ -1,7 +1,11 @@
 {
   "name": "farm-cast-site",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./dist" },
+  "main": "worker/index.js",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["form@farm-cast.com"] }],
+  // At most 5 messages a minute from one address.
+  "ratelimits": [{ "name": "CONTACT_LIMIT", "namespace_id": "7301", "simple": { "limit": 5, "period": 60 } }],
   "routes": [
     { "pattern": "farm-cast.com", "custom_domain": true },
     { "pattern": "www.farm-cast.com", "custom_domain": true }

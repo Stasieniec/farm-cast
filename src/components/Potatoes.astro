@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Scrub from './Scrub.astro';
-import { potatoes, site } from '../content';
+import { potatoes } from '../content';
 import aerial from '../assets/work/aerial-fields.jpg';
 import region from '../assets/work/region-fields.jpg';
 ---
@@ -21,7 +21,7 @@ import region from '../assets/work/region-fields.jpg';
       <Image src={region} alt={potatoes.region.alt} widths={[500, 900, 1300]} sizes="(max-width: 760px) 100vw, 34vw" />
       <figcaption>{potatoes.region.caption}</figcaption>
     </figure>
-    <p class="other">{potatoes.other} <a href={`mailto:${site.email}`}>{potatoes.otherLink}</a>.</p>
+    <p class="other">{potatoes.other} <a href="#contact">{potatoes.otherLink}</a>.</p>
   </section>
 </div>
 

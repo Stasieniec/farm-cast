@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import { site } from '../content';
 
+interface Props { noindex?: boolean }
+const { noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og.jpg', Astro.site);
 // Cloudflare Web Analytics: cookieless, the token is public by design.
@@ -16,6 +18,7 @@ const cfBeacon = JSON.stringify({ token: '5f5859a2e4c14d3c93c9bfd5e71ead09' });
     <title>{site.title}</title>
     <meta name="description" content={site.description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
