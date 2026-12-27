@@ -1,9 +1,9 @@
 // Every piece of copy and contact detail on the site lives here.
 
 export const site = {
-  title: 'farm-cast: yield, size and timing forecasts for mushroom growers and farms',
+  title: 'farm-cast: harvest forecasts for mushroom growers and potato processors',
   description:
-    'Forecasts of yield, size and timing for mushroom growers, food processors and large farms, from cameras, satellites and your own records.',
+    'Forecasts of yield, size and timing for mushroom growers, packers and potato processors, scored against your harvest and your own estimate.',
   email: 'filip.pieniak@farm-cast.com',
   locations: 'Amsterdam and Warsaw',
   cta: 'Talk to the founders',
@@ -23,43 +23,43 @@ export const nav = [
 
 export const bed = {
   headline: 'We measure what food production has always guessed.',
-  lede: 'Forecasts of yield, size and timing for mushroom growers, processors and large farms.',
-  casing: { title: 'Casing goes on', body: 'Mycelium grows up into it from the compost.' },
-  pins: { title: 'First pins', body: 'A forecast made here leaves time to plan pickers and sales.' },
-  flush: { title: 'First flush', body: 'Picking starts 15 to 21 days after casing. The range narrows as the caps grow.' },
-  sized: { title: 'Every\u00a0cap, sized' },
-  chart: { now: 'today', pick: 'picking', label: 'Forecast kilos per day, with its range' },
+  lede: 'Yield, size and timing, forecast before harvest. For mushroom growers, packers and potato processors.',
+  casing: { title: 'Casing goes on', body: 'Nothing to count yet. A forecast here rests on your past crops.' },
+  pins: { title: 'First pins', body: 'Picking is about a week away. Time to plan pickers and sales.' },
+  flush: { title: 'First flush', body: 'Caps can double in size in a day. The closer to picking, the narrower the range.' },
+  sized: { title: 'Caps, by\u00a0size' },
+  chart: { now: 'today', pick: 'picking', label: 'Example of forecast kilos per day, with its range' },
 };
 
 export const proof = {
   title: 'That was a render. This is our detector.',
-  body: 'Caps found and outlined by our model, in a photo from a public research dataset.',
-  alt: 'Photo of a mushroom bed from above, with a ring drawn around each cap the model found',
+  body: 'Caps found and outlined by our model, in a photo from the public M18K dataset. It still misses some of the smallest.',
+  alt: 'Photo of a mushroom bed from above, with a ring around each cap the model found',
 };
 
 export const crates = {
   title: 'Kilos per size, per day',
-  body: 'It decides how many pickers to call and what you can promise buyers.',
+  body: 'The numbers you plan pickers and orders with.',
   alt: 'Three black crates filling up with small, medium and large champignons',
 };
 
 export const potatoes = {
   title: 'Potatoes hide better',
-  body: 'We follow each field from satellite through the season, and forecast yield and dry matter weeks before lifting.',
+  body: 'A satellite only sees the leaves. Your test digs and past deliveries tell the rest. We are building a yield forecast per field from both. Dry matter is harder, so we test it on your past seasons first.',
   alt: 'A block of potato field, plants on top and tubers visible in the cut soil',
-  aerial: { caption: 'Potato fields, coloured by canopy greenness', alt: 'Aerial view of farmland with potato fields outlined and coloured by satellite canopy greenness' },
-  region: { caption: 'Every potato field in one region', alt: 'Map of a region with every potato field marked' },
-  other: 'Compost batches, grading on the line, other contract crops:',
-  otherLink: 'ask about yours',
+  aerial: { caption: 'Potato fields, coloured by canopy greenness. A demo on public data.', alt: 'Aerial view of farmland with potato fields outlined and coloured by satellite canopy greenness' },
+  region: { caption: 'The same demo for a whole region', alt: 'Map of a region with every potato field marked' },
+  other: 'Growing something else?',
+  otherLink: 'Tell us about it',
 };
 
 export const method = {
   heading: 'Every forecast is scored',
-  lede: 'Against the estimate your team already makes. Under NDA.',
+  lede: 'Against the harvest, and against the estimate your team already makes. We sign an NDA before you send any data.',
   steps: [
-    { when: 'Before we start', title: 'Backtest', body: 'On your past seasons or cycles.' },
-    { when: 'First season', title: 'Live', body: 'Forecasts on fixed dates, scored against what came in.' },
-    { when: 'After that', title: 'Decisions', body: 'Picking plans, lifting order, storage, sales.' },
+    { when: 'Before we start', title: 'Backtest', body: 'We forecast crops you have already harvested, using only what was known at the time.' },
+    { when: 'First crops', title: 'Live', body: 'Forecasts on fixed dates, checked against the kilos that came in.' },
+    { when: 'After that', title: 'Decisions', body: 'If the scores hold up: picking plans, lifting order, storage, sales.' },
   ],
 };
 
@@ -67,21 +67,22 @@ export const team = {
   heading: 'Two founders, both on every project',
   people: [
     { name: 'Filip Pieniak', title: 'CEO', bio: 'SGH Warsaw. Go-to-market and growth for B2B and e-commerce companies.', photo: 'filip', linkedin: 'https://www.linkedin.com/in/filip-pieniak' },
-    { name: 'Stanisław Wasilewski', title: 'CTO', bio: 'AI researcher at Bynder, previously AI engineer at TasteRay. MSc AI, University of Amsterdam.', photo: 'stas', linkedin: 'https://www.linkedin.com/in/stanislaw-wasilewski' },
+    { name: 'Stanisław Wasilewski', title: 'CTO', bio: 'AI research at Bynder, previously AI engineer at TasteRay. Finishing an MSc in AI at the University of Amsterdam.', photo: 'stas', linkedin: 'https://www.linkedin.com/in/stanislaw-wasilewski' },
   ],
 };
 
 export const contact = {
   heading: 'What do you still guess?',
-  body: 'Tell us the crop, the scale and what you measure.',
-  fields: { name: 'Name', company: 'Company or farm', email: 'Email', message: 'Message' },
+  body: 'Two lines are enough. Filip or Stanisław will reply.',
+  fields: { name: 'Name (optional)', company: 'Company or farm (optional)', email: 'Email', message: 'Your crop, its scale, and how you estimate it today' },
+  privacy: 'We only use this to answer you.',
   send: 'Send',
   sending: 'Sending',
-  sent: { title: 'Sent', body: 'We will reply to the email address you gave.' },
+  sent: { title: 'Sent', body: 'Filip or Stanisław will reply to the address you gave.' },
   notSent: 'Not sent',
   back: 'Back to the site',
   errors: {
-    email: 'This email address looks incomplete.',
+    email: 'Check the email address, we need it to reply.',
     message: 'Write a line or two first.',
     long: 'This is too long. Shorten it a little.',
     failed: 'It did not send. Try again, or write to',
