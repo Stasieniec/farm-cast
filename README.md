@@ -28,8 +28,9 @@ the last bed frame, so re-rendering that frame means copying its `.json` there t
 `src/scripts/scrub.ts` has three parts: Lenis for the glide of the page, a spring that every pinned
 scene follows, and a WebGL player that draws the moments between two frames. For the last one,
 `render/flow.py` measures how things move from frame to frame and writes `src/assets/flow/`; run it
-again whenever the bed or potato frames change. The crates have no motion maps because the falling
-mushrooms move too far between frames, so they have three times the frames instead.
+again whenever the bed or potato frames change. The crates don't follow the scroll:
+they play on their own clock once the scene fills the screen (`play()`), because mushrooms frozen in
+mid-air look broken. They have every step of the simulation as a frame and no motion maps.
 `STIFF` in `pin()` and `lerp` in `glide()` set how loose it all feels.
 
 ## Deploy
@@ -42,7 +43,7 @@ Live at https://farm-cast.com (www redirects to it), Cloudflare Worker `farm-cas
 - From a Claude cloud container: `npm run deploy:container`. Wrangler's asset upload fails
   there, so `scripts/deploy-from-container.mjs` bundles `dist/` into the Worker script instead.
   Same Worker name, so the two replace each other.
-  The Worker script can be 64 MB uncompressed (Cloudflare docs, 2026-12-24); the site is 11.2 MB.
+  The Worker script can be 64 MB uncompressed (Cloudflare docs, 2026-12-24); the site is 12.8 MB.
 
 Cloudflare Web Analytics runs through the beacon in `src/layouts/Base.astro` (cookieless).
 Mail for the domain is on Google Workspace. The contact address on the site is in `src/content.ts`.

@@ -2,7 +2,7 @@
 import Scrub from './Scrub.astro';
 import { crates } from '../content';
 ---
-<section id="sizes" class="track on-blue" style="--len:3" data-tone="light">
+<section id="sizes" class="track on-blue" style="--len:2" data-tone="light">
   <div class="stage">
     <Scrub set="crates" class="film" alt={crates.alt} />
     <div class="text"><h2>{crates.title}</h2><p>{crates.body}</p></div>
@@ -20,12 +20,14 @@ import { crates } from '../content';
 </style>
 
 <script>
-  import { Film, along, pin } from '../scripts/scrub';
+  import { Film, play } from '../scripts/scrub';
   const track = document.querySelector<HTMLElement>('#sizes')!;
   const box = track.querySelector<HTMLElement>('.scrub')!;
   const film = new Film(box);
-  pin(track, (p) => {
-    film.seek(along(p, [[0, 0], [0.88, 1]]));
-    box.style.setProperty('--pan', String(along(p, [[0.1, 0], [0.9, 1]])));
-  }, () => film.load());
+  const ease = (x: number) => x * x * (3 - 2 * x);
+  // 5.4 s is how long this takes in the real world: the simulated crates are a bit over twice life size.
+  play(track, 5.4, film, (p) => {
+    film.seek(p);
+    box.style.setProperty('--pan', ease(p).toFixed(4));
+  });
 </script>

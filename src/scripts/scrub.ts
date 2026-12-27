@@ -44,6 +44,7 @@ export class Film {
   private order: number[] = [];
   private at = 0;
   private started = false;
+  private fetching = 0;
   private shown = '';
   private clock = 0;
   private flowReady = false;
@@ -55,10 +56,10 @@ export class Film {
   private flowUrl?: string;
 
   constructor(private box: HTMLElement) {
-    // Phones get every other frame, and the motion maps that go with them.
+    // Phones get every other frame where motion maps can fill the gaps.
     const small = innerWidth < 700;
     this.urls = JSON.parse(box.dataset.frames!);
-    if (small) this.urls = this.urls.filter((_, i, l) => i % 2 === 0 || i === l.length - 1);
+    if (small && box.dataset.flow2) this.urls = this.urls.filter((_, i, l) => i % 2 === 0 || i === l.length - 1);
     this.flowUrl = small ? box.dataset.flow2 : box.dataset.flow1;
     this.canvas = box.querySelector('canvas')!;
     this.gl = this.canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true });
@@ -78,12 +79,17 @@ export class Film {
     const next = async (): Promise<void> => {
       const i = this.order.shift();
       if (i === undefined) return;
+      this.fetching++;
       try { this.blobs[i] = await (await fetch(this.urls[i])).blob(); this.decode(); } catch { /* skip it */ }
+      this.fetching--;
       return next();
     };
     for (let k = 0; k < 6; k++) next();
     if (this.gl && this.flowUrl) this.loadFlow(this.flowUrl);
   }
+
+  /** Everything is downloaded, so it can play without holes. */
+  get ready() { return this.started && !this.order.length && this.fetching === 0; }
 
   /** t from 0 to 1 */
   seek(t: number) {
@@ -116,7 +122,9 @@ export class Film {
 
   /** Keeps the frames around the current moment decoded, and lets go of the rest. */
   private decode() {
-    const near = [...this.blobs.keys()].filter((i) => this.blobs[i]).sort((x, y) => Math.abs(x - this.at) - Math.abs(y - this.at)).slice(0, 8);
+    // The crates play forward, so look ahead there.
+    const mid = this.at + (this.flowUrl ? 0 : 3);
+    const near = [...this.blobs.keys()].filter((i) => this.blobs[i]).sort((x, y) => Math.abs(x - mid) - Math.abs(y - mid)).slice(0, 8);
     for (const [i, b] of this.bitmaps) if (!near.includes(i) && this.bitmaps.size > 8) { b.close(); this.bitmaps.delete(i); }
     for (const i of near) {
       if (this.decoding.size >= 4) break;
@@ -251,4 +259,32 @@ export function pin(track: HTMLElement, draw: (p: number) => void, near: () => v
   addEventListener('scroll', kick, { passive: true });
   addEventListener('resize', kick);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) near(); kick(); }, { rootMargin: '120% 0px' }).observe(track);
+}
+
+/**
+ * Plays draw(p) from 0 to 1 on its own clock once the scene fills the screen, and keeps going when the
+ * scroll stops. Scrolling back above the scene rewinds it, so it plays again on the next visit.
+ */
+export function play(track: HTMLElement, seconds: number, film: Film, draw: (p: number) => void) {
+  const PATIENCE = 2500; // ms to wait for the last frames before starting anyway
+  let p = -1, last = 0, waited = 0, raf = 0;
+  const set = (x: number) => { if (x !== p) draw((p = x)); };
+  const tick = (now: number) => {
+    const r = track.getBoundingClientRect(), dt = last ? Math.min(100, now - last) : 0;
+    last = now;
+    raf = 0;
+    if (p < 0) set(0);
+    if (r.top >= innerHeight) { set(0); last = waited = 0; return; }
+    if (calm || r.bottom <= 0) { set(1); last = 0; return; }
+    if (p > 0 || r.top < innerHeight * 0.35) {
+      waited += dt;
+      if (p > 0 || film.ready || waited > PATIENCE) set(Math.min(1, p + dt / 1000 / seconds));
+    }
+    if (p < 1) raf = requestAnimationFrame(tick);
+    else last = 0;
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  // Far away, only the crossing itself matters: rewind when it ends up below, finish when above.
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) film.load(); }, { rootMargin: '120% 0px' }).observe(track);
+  new IntersectionObserver(kick).observe(track);
 }
