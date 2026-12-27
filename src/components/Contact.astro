@@ -1,8 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import Mark from './Mark.astro';
-import { contact, site } from '../content';
+import { copy } from '../copy';
 import macro from '../assets/macro.webp';
+const { contact, site, lang } = copy(Astro.currentLocale);
 ---
 <section id="contact" class="contact on-blue" data-tone="light" data-bar="var(--blue)">
   <div class="wrap">
@@ -15,13 +16,14 @@ import macro from '../assets/macro.webp';
       <p class="field"><label for="c-company">{contact.fields.company}</label><input id="c-company" name="company" autocomplete="organization" maxlength="150" /></p>
       <p class="field wide"><label for="c-email">{contact.fields.email}</label><input id="c-email" name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="c-email-e" /><span class="err" id="c-email-e"></span></p>
       <p class="field wide"><label for="c-message">{contact.fields.message}</label><textarea id="c-message" name="message" rows="5" maxlength="5000" required aria-describedby="c-message-e"></textarea><span class="err" id="c-message-e"></span></p>
+      <input type="hidden" name="lang" value={lang} />
       <p class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></p>
       <p class="end wide"><button class="btn" type="submit" data-busy={contact.sending}>{contact.send}</button><span class="note">{contact.privacy}</span><span class="status" role="alert"></span></p>
       <template><a href={`mailto:${site.email}`}>{site.email}</a></template>
     </form>
     <div class="sent" tabindex="-1" hidden><h3>{contact.sent.title}</h3><p>{contact.sent.body}</p></div>
   </div>
-  <Image src={macro} alt="Close-up of a champignon in the bed" widths={[800, 1300, 1800]} sizes="100vw" quality={80} />
+  <Image src={macro} alt={contact.alt} widths={[800, 1300, 1800]} sizes="100vw" quality={80} />
 </section>
 <footer class="on-blue" data-tone="none">
   <div class="row"><span class="home"><Mark /> farm-cast</span><span>{site.locations}</span><span>© {new Date().getFullYear()} farm-cast</span></div>

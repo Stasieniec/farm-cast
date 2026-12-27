@@ -1,7 +1,8 @@
 ---
 import { Image } from 'astro:assets';
-import { proof } from '../content';
+import { copy } from '../copy';
 import photo from '../assets/work/mushroom-detector.jpg';
+const { proof } = copy(Astro.currentLocale);
 ---
 <section class="proof on-blue" data-tone="none">
   <Image src={photo} alt={proof.alt} widths={[800, 1400, 2000, 2560]} sizes="100vw" quality={72} />

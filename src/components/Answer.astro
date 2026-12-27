@@ -1,0 +1,15 @@
+---
+// Where the contact form lands in browsers without JavaScript.
+interface Props { ok?: boolean }
+import Base from '../layouts/Base.astro';
+import { copy } from '../copy';
+const { ok = false } = Astro.props;
+const { contact, site, home } = copy(Astro.currentLocale);
+---
+<Base noindex>
+  <main id="main" class="on-blue answer">
+    {ok ? <><h1>{contact.sent.title}</h1><p>{contact.sent.body}</p></>
+      : <><h1>{contact.notSent}</h1><p>{contact.errors.failed} <a href={`mailto:${site.email}`}>{site.email}</a>.</p></>}
+    <a class="btn" href={`${home}#contact`}>{contact.back}</a>
+  </main>
+</Base>

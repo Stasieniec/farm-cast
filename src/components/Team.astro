@@ -1,15 +1,16 @@
 ---
 import { Image } from 'astro:assets';
-import { team } from '../content';
+import { copy } from '../copy';
 import stas from '../assets/team/stas.webp';
 import filip from '../assets/team/filip.png';
+const { team } = copy(Astro.currentLocale);
 const photos = { stas, filip } as const;
 ---
 <section id="team" class="team light" data-tone="dark" data-bar="var(--cap)">
   <h2>{team.heading}</h2>
   {team.people.map((p) => (
     <article>
-      <Image src={photos[p.photo as keyof typeof photos]} alt={`Portrait of ${p.name}`} width={440} height={440} widths={[220, 440]} sizes="220px" />
+      <Image src={photos[p.photo as keyof typeof photos]} alt={`${team.portrait} ${p.name}`} width={440} height={440} widths={[220, 440]} sizes="220px" />
       <div>
         <h3>{p.name}, {p.title}</h3>
         <p>{p.bio}</p>

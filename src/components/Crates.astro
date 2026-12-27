@@ -1,6 +1,7 @@
 ---
 import Scrub from './Scrub.astro';
-import { crates } from '../content';
+import { copy } from '../copy';
+const { crates } = copy(Astro.currentLocale);
 ---
 <section id="sizes" class="track on-blue" style="--len:2" data-tone="light">
   <div class="stage">

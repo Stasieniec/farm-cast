@@ -1,23 +1,24 @@
 ---
 import Scrub from './Scrub.astro';
-import { bed, site } from '../content';
+import { copy } from '../copy';
 import caps from '../data/caps.json';
+const { bed, site } = copy(Astro.currentLocale);
 
 // caps: [x, y, half width, half height, diameter in cm] per mushroom in the last frame, written by render/block.py
 const W = 1000, H = 800;
 const rings = [...caps].sort((a, b) => a[0] - b[0]);
 const covered = (c: number[]) => rings.some((d) => d !== c && d[1] > c[1] && Math.hypot((d[0] - c[0]) * W, (d[1] - c[1]) * H) < d[2] * W * 0.95);
 const bins = [
-  ['Over 60 mm', (d: number) => d >= 6], ['50 to 60 mm', (d: number) => d >= 5 && d < 6],
-  ['40 to 50 mm', (d: number) => d >= 4 && d < 5], ['Under 40 mm', (d: number) => d < 4],
-] as const;
-const counts = bins.map(([label, f]) => ({ label, n: caps.filter((c) => f(c[4])).length }));
+  (d: number) => d >= 6, (d: number) => d >= 5 && d < 6,
+  (d: number) => d >= 4 && d < 5, (d: number) => d < 4,
+];
+const counts = bins.map((f, i) => ({ label: bed.sized.bins[i], n: caps.filter((c) => f(c[4])).length }));
 const most = Math.max(...counts.map((c) => c.n));
 ---
 <section id="top" class="track on-blue" style="--len:7.5" data-tone="light">
   <span id="mushrooms" class="anchor"></span>
   <div class="stage">
-    <Scrub set="bed" class="block" eager alt="A block of mushroom growing bed. Mycelium spreads through it, pins appear and grow into a full flush of white champignons.">
+    <Scrub set="bed" class="block" eager alt={bed.alt}>
       <svg class="rings" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         {rings.map((c) => (
           <g>
@@ -84,7 +85,8 @@ const most = Math.max(...counts.map((c) => c.n));
   .pick { position: absolute; left: 66%; transform: translateX(-50%); }
 
   dl { margin: 6px 0 0; display: grid; gap: 7px; font-size: 17px; font-variant-numeric: tabular-nums; }
-  dl div { display: grid; grid-template-columns: 6.8em 1fr; align-items: center; }
+  dl div { display: grid; grid-template-columns: var(--col, 6.8em) 1fr; align-items: center; }
+  dl:lang(pl) { --col: 7.9em; }
   dd { margin: 0; display: flex; align-items: center; gap: 10px; }
   dd i { height: 12px; width: calc(var(--w) * 78%); background: var(--gill); transform-origin: left; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
   :global(.js) .cap:not(.on) dd i { transform: scaleX(0); }

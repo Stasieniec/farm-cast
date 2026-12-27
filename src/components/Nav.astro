@@ -1,12 +1,14 @@
 ---
 import Mark from './Mark.astro';
-import { nav } from '../content';
+import { copy } from '../copy';
+const { nav, contact, ui, lang } = copy(Astro.currentLocale);
 ---
 <header class="nav">
-  <a class="home" href="#top" aria-label="farm-cast, back to top"><Mark /><span>farm-cast</span></a>
-  <nav aria-label="Main">
+  <a class="home" href="#top" aria-label={ui.home}><Mark /><span>farm-cast</span></a>
+  <nav aria-label={ui.menu}>
     {nav.map((n) => <a href={n.href}>{n.label}</a>)}
-    <a class="mail" href="#contact">Contact</a>
+    <a class="mail" href="#contact">{contact.nav}</a>
+    {lang === 'pl' ? <a class="lang" href="/" hreflang="en" lang="en" aria-label="English version">EN</a> : <a class="lang" href="/pl/" hreflang="pl" lang="pl" aria-label="Wersja polska">PL</a>}
   </nav>
 </header>
 
@@ -19,7 +21,7 @@ import { nav } from '../content';
   .home { display: inline-flex; align-items: center; gap: 11px; font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
   .home:hover { text-decoration: none !important; }
   nav { display: flex; gap: clamp(18px, 2.2vw, 36px); }
-  @media (max-width: 760px) { .nav { padding-block: 8px; } nav a:not(.mail) { display: none; } }
+  @media (max-width: 760px) { .nav { padding-block: 8px; } nav a:not(.mail, .lang) { display: none; } }
 </style>
 
 <script>

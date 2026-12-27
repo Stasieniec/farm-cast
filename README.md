@@ -11,7 +11,8 @@ npm run dev        # http://localhost:4321
 npm run build      # writes dist/
 ```
 
-All copy, contact details and image credits are in `src/content.ts`.
+All copy, contact details and image credits are in `src/copy/`: `en.ts` for farm-cast.com and `pl.ts` for farm-cast.com/pl/.
+Both have the same fields and the pages share every component. The Polish is written on its own instead of translated line by line.
 Sections are in `src/components/`, colours and type in `src/styles/global.css`.
 Images go through `astro:assets` and are converted to WebP at build time.
 
@@ -46,7 +47,7 @@ Live at https://farm-cast.com (www redirects to it), Cloudflare Worker `farm-cas
   The Worker script can be 64 MB uncompressed (Cloudflare docs, 2026-12-24); the site is 12.8 MB.
 
 Cloudflare Web Analytics runs through the beacon in `src/layouts/Base.astro` (cookieless).
-Mail for the domain is on Google Workspace. The contact address on the site is in `src/content.ts`.
+Mail for the domain is on Google Workspace. The contact address on the site is in `src/copy/`.
 
 ## Contact form
 

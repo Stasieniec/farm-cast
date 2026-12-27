@@ -1,5 +1,6 @@
 ---
-import { method } from '../content';
+import { copy } from '../copy';
+const { method } = copy(Astro.currentLocale);
 ---
 <section id="method" class="method light" data-tone="dark" data-bar="var(--cap)">
   <div class="head"><h2>{method.heading}</h2><p>{method.lede}</p></div>

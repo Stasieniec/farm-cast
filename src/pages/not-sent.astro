@@ -1,11 +1,4 @@
 ---
-// Where the contact form lands in browsers without JavaScript.
-import Base from '../layouts/Base.astro';
-import { contact, site } from '../content';
+import Answer from '../components/Answer.astro';
 ---
-<Base noindex>
-  <main id="main" class="on-blue answer">
-    <h1>{contact.notSent}</h1><p>{contact.errors.failed} <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
-    <a class="btn" href="/#contact">{contact.back}</a>
-  </main>
-</Base>
+<Answer />

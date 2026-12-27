@@ -19,9 +19,10 @@ export function read(form) {
 export async function contact(request, env) {
   const url = new URL(request.url), wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
   // Without JavaScript the browser lands on one of two small pages; with it, the form shows the answer itself.
+  let base = '/';
   const reply = (status, result) => wantsJson
     ? Response.json({ result }, { status, headers: { 'cache-control': 'no-store' } })
-    : Response.redirect(new URL(result === 'sent' ? '/sent/' : '/not-sent/', url).toString(), 303);
+    : Response.redirect(new URL(base + (result === 'sent' ? 'sent/' : 'not-sent/'), url).toString(), 303);
 
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { allow: 'POST' } });
   const origin = request.headers.get('origin');
@@ -30,6 +31,7 @@ export async function contact(request, env) {
 
   let form;
   try { form = await request.formData(); } catch { return reply(400, 'failed'); }
+  if (form.get('lang') === 'pl') base = '/pl/';
   // People never see this field. Bots that fill it in are told it worked.
   if (form.get('website')) return reply(200, 'sent');
   const { values: v, error } = read(form);
@@ -44,7 +46,7 @@ export async function contact(request, env) {
       from: { email: 'form@farm-cast.com', name: 'farm-cast website' },
       replyTo: v.email,
       subject: `Website: ${v.company || v.name || v.email}`,
-      text: [v.message, '', `Name: ${v.name || '-'}`, `Email: ${v.email}`, `Company: ${v.company || '-'}`, '', 'Sent from the form on farm-cast.com. Replying goes to them.'].join('\n'),
+      text: [v.message, '', `Name: ${v.name || '-'}`, `Email: ${v.email}`, `Company: ${v.company || '-'}`, `Page: ${base === '/pl/' ? 'Polish' : 'English'}`, '', 'Sent from the form on farm-cast.com. Replying goes to them.'].join('\n'),
     });
   } catch (e) {
     console.error('contact form: mail not sent', e.code, e.message);

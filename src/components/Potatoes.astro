@@ -1,9 +1,10 @@
 ---
 import { Image } from 'astro:assets';
 import Scrub from './Scrub.astro';
-import { potatoes } from '../content';
+import { copy } from '../copy';
 import aerial from '../assets/work/aerial-fields.jpg';
 import region from '../assets/work/region-fields.jpg';
+const { potatoes } = copy(Astro.currentLocale);
 ---
 <div class="potatoes light">
   <section id="potatoes" class="track" style="--len:3.2" data-tone="dark">
